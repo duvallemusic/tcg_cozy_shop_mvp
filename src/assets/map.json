@@ -1,0 +1,199 @@
+{
+  "id": "tcg_shop_v1",
+  "width": 20,
+  "height": 15,
+  "tileSize": 32,
+  "legend": {
+    "#": "wall",
+    ".": "floor",
+    "D": "door",
+    "B": "counter",
+    "T": "table",
+    "S": "shelf",
+    "A": "banner",
+    "C": "checkout_mark",
+    "N": "npc_marker"
+  },
+  "collideChars": [
+    "#",
+    "B",
+    "S",
+    "T"
+  ],
+  "ascii": [
+    "####################",
+    "#SN....TTN....TT...#",
+    "#S......N....N.....#",
+    "#S.................#",
+    "#..................#",
+    "#BBB........TT.....#",
+    "#NCB .......TT....A#",
+    "#..B .............A#",
+    "#.NB...............#",
+    "#..B........TT....A#",
+    "#..B .......TT....A#",
+    "#.NB...............#",
+    "#..B..............A#",
+    "#..B....N.........A#",
+    "#####D##############"
+  ],
+  "door": {
+    "x": 5,
+    "y": 14
+  },
+  "npcs": [
+    {
+      "id": "welcome_bot",
+      "label": "Bot 1 - Boas-vindas",
+      "x": 8,
+      "y": 13
+    },
+    {
+      "id": "sealed_bot",
+      "label": "Bot 2 - Lacrados",
+      "x": 2,
+      "y": 8
+    },
+    {
+      "id": "accessories_bot",
+      "label": "Bot 4 - Acessórios",
+      "x": 2,
+      "y": 11
+    },
+    {
+      "id": "toys_bot",
+      "label": "Bot 5 - Brinquedos",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "pricing_bot",
+      "label": "Bot 6 - Avaliação",
+      "x": 9,
+      "y": 1
+    },
+    {
+      "id": "checkout_bot",
+      "label": "Bot 7 - Caixa/Carrinho",
+      "x": 1,
+      "y": 6
+    },
+    {
+      "id": "singles_rival_1",
+      "label": "Bot 3.1 - Singles (rival 1)",
+      "x": 14,
+      "y": 2
+    },
+    {
+      "id": "singles_rival_2",
+      "label": "Bot 3.2 - Singles (rival 2)",
+      "x": 17,
+      "y": 2
+    }
+  ],
+  "interactZones": [
+    {
+      "id": "zone_welcome",
+      "x": 6,
+      "y": 12,
+      "w": 6,
+      "h": 3,
+      "links": [
+        "welcome_bot"
+      ]
+    },
+    {
+      "id": "zone_checkout",
+      "x": 0,
+      "y": 5,
+      "w": 4,
+      "h": 3,
+      "links": [
+        "checkout_bot"
+      ],
+      "tiles": [
+        {
+          "x": 2,
+          "y": 6,
+          "type": "C"
+        }
+      ]
+    },
+    {
+      "id": "zone_sealed",
+      "x": 0,
+      "y": 7,
+      "w": 5,
+      "h": 4,
+      "links": [
+        "sealed_bot"
+      ]
+    },
+    {
+      "id": "zone_accessories",
+      "x": 0,
+      "y": 10,
+      "w": 5,
+      "h": 4,
+      "links": [
+        "accessories_bot"
+      ]
+    },
+    {
+      "id": "zone_toys",
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 4,
+      "links": [
+        "toys_bot"
+      ]
+    },
+    {
+      "id": "zone_pricing",
+      "x": 6,
+      "y": 0,
+      "w": 7,
+      "h": 4,
+      "links": [
+        "pricing_bot"
+      ]
+    },
+    {
+      "id": "zone_singles",
+      "x": 13,
+      "y": 0,
+      "w": 7,
+      "h": 5,
+      "links": [
+        "singles_rival_1",
+        "singles_rival_2"
+      ]
+    },
+    {
+      "id": "banner_event",
+      "x": 18,
+      "y": 6,
+      "w": 1,
+      "h": 2
+    },
+    {
+      "id": "banner_sale",
+      "x": 18,
+      "y": 9,
+      "w": 1,
+      "h": 2
+    },
+    {
+      "id": "banner_new",
+      "x": 18,
+      "y": 12,
+      "w": 1,
+      "h": 2
+    }
+  ],
+  "spawn": {
+    "x": 5,
+    "y": 13
+  }
+}

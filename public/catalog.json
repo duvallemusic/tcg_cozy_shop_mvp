@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "currency": "BRL",
+  "categories": {
+    "sealed": [
+      {
+        "sku": "booster-sv1",
+        "name": "Booster (Coleção Atual)",
+        "price": 19.9,
+        "desc": "Pack avulso da coleção atual."
+      },
+      {
+        "sku": "boosterbox-sv1",
+        "name": "Booster Box (36 packs)",
+        "price": 699.9,
+        "desc": "Caixa lacrada (36 packs)."
+      },
+      {
+        "sku": "deck-starter",
+        "name": "Deck Starter",
+        "price": 89.9,
+        "desc": "Deck pronto para jogar."
+      },
+      {
+        "sku": "blister-1",
+        "name": "Blister",
+        "price": 24.9,
+        "desc": "Pack + extra (varia por coleção)."
+      },
+      {
+        "sku": "tin-special",
+        "name": "Lata / Caixa Especial",
+        "price": 149.9,
+        "desc": "Produto premium e colecionável."
+      }
+    ],
+    "singles": [
+      {
+        "sku": "single-vintage-001",
+        "name": "Vintage (exemplo)",
+        "price": 129.9,
+        "desc": "Carta antiga e clássica (mock)."
+      },
+      {
+        "sku": "single-fullart-001",
+        "name": "Full Art (exemplo)",
+        "price": 79.9,
+        "desc": "Carta Full Art (mock)."
+      }
+    ],
+    "accessories": [
+      {
+        "sku": "sleeves-100",
+        "name": "Sleeves (100u)",
+        "price": 29.9,
+        "desc": "Proteção básica para cartas."
+      },
+      {
+        "sku": "toploader-25",
+        "name": "Shield/Toploader (25u)",
+        "price": 39.9,
+        "desc": "Proteção rígida."
+      },
+      {
+        "sku": "binder-9p",
+        "name": "Fichário 9-Pocket",
+        "price": 89.9,
+        "desc": "Organize sua coleção."
+      }
+    ],
+    "toys": [
+      {
+        "sku": "plush-pika",
+        "name": "Pelúcia (exemplo)",
+        "price": 119.9,
+        "desc": "Presente perfeito (mock)."
+      },
+      {
+        "sku": "figure-1",
+        "name": "Action Figure (exemplo)",
+        "price": 159.9,
+        "desc": "Decoração colecionável (mock)."
+      }
+    ]
+  }
+}
