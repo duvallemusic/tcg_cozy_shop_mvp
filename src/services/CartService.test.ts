@@ -23,13 +23,18 @@ describe("CartService", () => {
     expect(
       validateCart({
         items: [{ sku: "a", name: "A", price: 10, qty: 2 }],
-      }).items
-    ).toHaveLength(1);
+      }).items[0]?.maxStock
+    ).toBe(99);
     expect(
       validateCart({
         items: [{ sku: "a", name: "A", price: 10, qty: 0 }],
       }).items
     ).toHaveLength(0);
+    expect(
+      validateCart({
+        items: [{ sku: "a", name: "A", price: 10, qty: 9, maxStock: 3 }],
+      }).items[0]?.qty
+    ).toBe(3);
   });
 
   it("adds products and totals", () => {
@@ -42,7 +47,7 @@ describe("CartService", () => {
   });
 
   it("increments, decrements and removes", () => {
-    cart.addProduct(sampleProduct({ sku: "p1" }), 2);
+    cart.addProduct(sampleProduct({ sku: "p1", stock: 20 }), 2);
     cart.increment("p1");
     expect(cart.getCart().items[0].qty).toBe(3);
     cart.decrement("p1");
@@ -55,6 +60,21 @@ describe("CartService", () => {
     expect(cart.getCart().items).toHaveLength(0);
   });
 
+  it("does not exceed stock via increment", () => {
+    const result = cart.addProduct(sampleProduct({ sku: "p1", stock: 3 }), 3);
+    expect(result.addedQty).toBe(3);
+    cart.increment("p1");
+    cart.increment("p1");
+    expect(cart.getCart().items[0].qty).toBe(3);
+    expect(cart.getCart().items[0].maxStock).toBe(3);
+  });
+
+  it("rejects zero-stock products", () => {
+    const result = cart.addProduct(sampleProduct({ sku: "gone", stock: 0 }), 1);
+    expect(result.addedQty).toBe(0);
+    expect(cart.count()).toBe(0);
+  });
+
   it("persists across instances", () => {
     cart.addProduct(sampleProduct({ sku: "p1", price: 5 }), 2);
     const raw = storage.getItem(CART_STORAGE_KEY);
@@ -62,6 +82,7 @@ describe("CartService", () => {
     const again = new CartService(storage);
     expect(again.count()).toBe(2);
     expect(again.total()).toBe(10);
+    expect(again.getCart().items[0].maxStock).toBe(20);
   });
 
   it("clears cart", () => {

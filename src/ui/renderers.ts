@@ -102,6 +102,8 @@ function renderProductDetail(
     .filter(Boolean)
     .join(" · ");
 
+  const outOfStock = product.stock <= 0;
+
   panel.innerHTML = `
     <div class="content product">
       <div class="product__media">
@@ -112,24 +114,32 @@ function renderProductDetail(
       ${meta ? `<p class="product__meta">${escapeHtml(meta)}</p>` : ""}
       <p class="content__p">${escapeHtml(product.description)}</p>
       <p class="product__price">${formatBRL(product.price)}</p>
-      <div class="qty" role="group" aria-label="Quantidade">
+      ${
+        outOfStock
+          ? `<div class="state state--error" role="status">Produto esgotado.</div>`
+          : `<div class="qty" role="group" aria-label="Quantidade">
         <button type="button" class="qty__btn" data-qty="-1" aria-label="Diminuir quantidade">−</button>
         <span class="qty__value" aria-live="polite">${qty}</span>
         <button type="button" class="qty__btn" data-qty="1" aria-label="Aumentar quantidade">+</button>
-      </div>
+      </div>`
+      }
       <div class="actions">
-        <button type="button" class="btn btn--primary" id="btnAddCart">Adicionar ao carrinho</button>
+        <button type="button" class="btn btn--primary" id="btnAddCart" ${outOfStock ? "disabled" : ""}>
+          ${outOfStock ? "Indisponível" : "Adicionar ao carrinho"}
+        </button>
         <button type="button" class="btn" id="btnBackDetail" data-action="back">Voltar</button>
       </div>
     </div>`;
 
-  panel.querySelectorAll<HTMLButtonElement>("[data-qty]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const delta = Number(btn.dataset.qty || 0);
-      handlers.onQtyChange?.(Math.max(1, qty + delta));
+  if (!outOfStock) {
+    panel.querySelectorAll<HTMLButtonElement>("[data-qty]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = Number(btn.dataset.qty || 0);
+        handlers.onQtyChange?.(Math.max(1, qty + delta));
+      });
     });
-  });
-  panel.querySelector("#btnAddCart")?.addEventListener("click", () => handlers.onAddToCart?.());
+    panel.querySelector("#btnAddCart")?.addEventListener("click", () => handlers.onAddToCart?.());
+  }
   panel.querySelector("#btnBackDetail")?.addEventListener("click", () => handlers.onSelectIndex(-1));
 }
 

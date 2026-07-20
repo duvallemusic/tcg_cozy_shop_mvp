@@ -52,7 +52,13 @@ async function bootstrap(): Promise<void> {
   });
   menu.mount();
 
-  const badge = new CartBadgeController(requireEl("cartBadge"), requireEl("cartLive"));
+  const badge = new CartBadgeController(
+    requireEl<HTMLButtonElement>("cartBadge"),
+    requireEl("cartLive"),
+    () => {
+      void menu.openCart();
+    }
+  );
   badge.mount();
 
   const input = new InputController(() => menu.open);

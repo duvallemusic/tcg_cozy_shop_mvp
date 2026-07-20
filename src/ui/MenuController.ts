@@ -81,7 +81,6 @@ export class MenuController {
     this.dom.panel.innerHTML = `<div class="content"><div class="state state--loading">Carregando…</div></div>`;
     await catalogService.load();
     analytics.track("zone_visited", { zoneId });
-    analytics.track("interaction_started", { zoneId });
     this.stack = [this.buildMenuForZone(zoneId, title)];
     this.selectedIndex = 0;
     this.render();
@@ -247,6 +246,24 @@ export class MenuController {
     this.push(this.buildCartScreen());
   }
 
+  /** Abre o carrinho a partir do badge (menu fechado ou já aberto). */
+  async openCart(): Promise<void> {
+    await catalogService.load();
+    if (!this.isOpen) {
+      this.currentZoneId = "zone_checkout";
+      this.beginOpen();
+      this.stack = [this.buildMenuForZone("zone_checkout"), this.buildCartScreen()];
+      this.selectedIndex = 0;
+      this.render();
+      return;
+    }
+    if (this.current()?.kind === "cart") {
+      this.replaceCartScreen();
+      return;
+    }
+    this.openCartFromStack();
+  }
+
   private push(screen: MenuScreen): void {
     this.stack.push(screen);
     this.selectedIndex = 0;
@@ -290,6 +307,11 @@ export class MenuController {
       onQtyChange: (qty) => {
         const cur = this.current();
         if (cur?.kind !== "product-detail") return;
+        if (cur.product.stock <= 0) {
+          cur.qty = 0;
+          this.render();
+          return;
+        }
         const max = Math.max(1, cur.product.stock);
         cur.qty = Math.max(1, Math.min(max, qty));
         this.render();
@@ -312,14 +334,40 @@ export class MenuController {
     const screen = this.current();
     if (screen?.kind !== "product-detail") return;
     const { product, qty } = screen;
-    cartService.addProduct(product, qty);
-    analytics.track("product_added", { sku: product.sku, qty });
+
+    if (product.stock <= 0) {
+      this.announce("Produto sem estoque");
+      this.push({
+        kind: "message",
+        title: "Sem estoque",
+        flavor: `${product.name} está esgotado no momento.`,
+        items: [{ id: "back", title: "Voltar", desc: "Retorna ao detalhe", badge: "B" }],
+      });
+      return;
+    }
+
+    const { addedQty } = cartService.addProduct(product, qty);
+    if (addedQty <= 0) {
+      this.announce("Não foi possível adicionar");
+      this.push({
+        kind: "message",
+        title: "Limite atingido",
+        flavor: `Não há mais unidades disponíveis de ${product.name} (estoque ${product.stock}).`,
+        items: [
+          { id: "back", title: "Continuar comprando", desc: "Volta ao setor", badge: "✓" },
+          { id: "to_cart", title: "Ir ao carrinho", desc: "Revisar quantidades", badge: "→" },
+        ],
+      });
+      return;
+    }
+
+    analytics.track("product_added", { sku: product.sku, qty: addedQty });
     analytics.track("cart_updated", { count: cartService.count(), total: cartService.total() });
-    this.announce(`${product.name} adicionado`);
+    this.announce(`${product.name} ×${addedQty} adicionado`);
     this.push({
       kind: "message",
       title: "Adicionado!",
-      flavor: `${product.name} ×${qty} entrou no carrinho.`,
+      flavor: `${product.name} ×${addedQty} entrou no carrinho.`,
       items: [
         { id: "back", title: "Continuar comprando", desc: "Volta ao setor", badge: "✓" },
         { id: "to_cart", title: "Ir ao carrinho", desc: "Revisar quantidades e total", badge: "→" },
@@ -380,9 +428,12 @@ export class MenuController {
     }
 
     if (item.id.startsWith("cart_inc:")) {
-      cartService.increment(item.id.slice("cart_inc:".length));
+      const sku = item.id.slice("cart_inc:".length);
+      const before = cartService.getCart().items.find((entry) => entry.sku === sku)?.qty ?? 0;
+      cartService.increment(sku);
+      const after = cartService.getCart().items.find((entry) => entry.sku === sku)?.qty ?? 0;
       analytics.track("cart_updated", { count: cartService.count() });
-      this.announce("Quantidade aumentada");
+      this.announce(after > before ? "Quantidade aumentada" : "Limite de estoque atingido");
       this.replaceCartScreen();
       return;
     }
@@ -495,7 +546,7 @@ export class MenuController {
       kind: "product-detail",
       title: product.name,
       product,
-      qty: 1,
+      qty: product.stock > 0 ? 1 : 0,
     });
   }
 

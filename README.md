@@ -18,6 +18,8 @@ Este MVP permite comparar os dois modos com o **mesmo catálogo e o mesmo carrin
 
 ## Demo
 
+**Live:** [https://duvallemusic.github.io/tcg_cozy_shop_mvp/](https://duvallemusic.github.io/tcg_cozy_shop_mvp/)
+
 ```bash
 npm install
 npm run dev
@@ -25,23 +27,33 @@ npm run dev
 
 Abre em `http://localhost:5173`.
 
-Build estático (GitHub Pages friendly, `base: "./"`):
+Build estático (GitHub Pages, `base: "./"`):
 
 ```bash
 npm run build
 npm run preview
 ```
 
-### Screenshots / GIF
+O workflow `.github/workflows/pages.yml` publica `dist/` em cada push na `main`.  
+Em **Settings → Pages**, selecione a source **GitHub Actions** na primeira vez.
 
-Adicione capturas em `docs/` quando disponíveis:
+### Screenshots
 
-- Tela inicial (Explorar / Comprar sem jogar)
-- Mapa com indicador **A**
-- Detalhe de produto
-- Carrinho com total
+| Fluxo | Preview |
+|---|---|
+| Escolha de modo | ![Escolha de modo](docs/screenshots/mode-select.png) |
+| Loja (modo jogo) | ![Mapa da loja](docs/screenshots/shop-interact.png) |
+| Detalhe de produto | ![Detalhe do produto](docs/screenshots/product-detail.png) |
+| Carrinho | ![Carrinho](docs/screenshots/cart.png) |
 
-## Funcionalidades
+Para regenerar as capturas (requer Chromium via Playwright):
+
+```bash
+npm run build && npx vite preview --host 127.0.0.1 --port 4173
+# em outro terminal, com playwright instalado:
+# npm i -D playwright && npx playwright install chromium
+npm run capture:docs
+```## Funcionalidades
 
 - Escolha de modo: **Explorar a loja** ou **Comprar sem jogar**
 - Mapa 20×15 com colisão (paredes, móveis e NPCs)
@@ -166,6 +178,7 @@ CI: `.github/workflows/ci.yml` roda os mesmos passos em push/PR.
 - Sprites/tiles ainda procedurais / placeholders
 - Analytics local (não envia a um provedor)
 - Avaliação de cartas é simulação com banco pequeno
+- GIF animado de walkthrough ainda não está no repositório (há screenshots estáticos)
 
 ## Roadmap
 

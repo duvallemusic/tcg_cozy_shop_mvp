@@ -38,7 +38,7 @@ function getDefaultStorage(): Storage {
   return createFallbackStorage();
 }
 
-function isCartItem(value: unknown): value is CartItem {
+function isCartItem(value: unknown): value is CartItem & { maxStock?: number } {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
   return (
@@ -51,6 +51,18 @@ function isCartItem(value: unknown): value is CartItem {
   );
 }
 
+function resolveMaxStock(entry: Record<string, unknown>): number {
+  if (typeof entry.maxStock === "number" && Number.isFinite(entry.maxStock)) {
+    return Math.max(0, Math.min(CART_MAX_QTY, Math.floor(entry.maxStock)));
+  }
+  return CART_MAX_QTY;
+}
+
+export type AddProductResult = {
+  cart: Cart;
+  addedQty: number;
+};
+
 export function validateCart(raw: unknown): Cart {
   if (!raw || typeof raw !== "object") return { items: [] };
   const maybe = raw as { items?: unknown };
@@ -59,13 +71,16 @@ export function validateCart(raw: unknown): Cart {
   const items: CartItem[] = [];
   for (const entry of maybe.items) {
     if (!isCartItem(entry)) continue;
-    const qty = Math.max(0, Math.min(CART_MAX_QTY, Math.floor(entry.qty)));
+    const record = entry as unknown as Record<string, unknown>;
+    const maxStock = resolveMaxStock(record);
+    const qty = Math.max(0, Math.min(CART_MAX_QTY, maxStock, Math.floor(entry.qty)));
     if (qty <= 0) continue;
     items.push({
       sku: entry.sku,
       name: entry.name,
       price: Math.max(0, entry.price),
       qty,
+      maxStock,
       image: typeof entry.image === "string" ? entry.image : undefined,
     });
   }
@@ -115,30 +130,43 @@ export class CartService {
     appEvents.emit("game-to-ui", { type: "cart-updated", count, total });
   }
 
-  addProduct(product: Product, qty = 1): Cart {
-    const amount = Math.max(1, Math.min(CART_MAX_QTY, Math.floor(qty)));
+  addProduct(product: Product, qty = 1): AddProductResult {
+    const maxStock = Math.max(0, Math.floor(product.stock));
+    if (maxStock <= 0) {
+      return { cart: this.getCart(), addedQty: 0 };
+    }
+
+    const requested = Math.max(1, Math.floor(qty));
     const existing = this.cart.items.find((item) => item.sku === product.sku);
-    const maxByStock = Math.max(0, product.stock);
+    const before = existing?.qty ?? 0;
+    const nextQty = Math.min(CART_MAX_QTY, maxStock, before + requested);
+
     if (existing) {
-      existing.qty = Math.min(CART_MAX_QTY, maxByStock, existing.qty + amount);
-    } else {
+      existing.qty = nextQty;
+      existing.maxStock = maxStock;
+      existing.name = product.name;
+      existing.price = product.price;
+      existing.image = product.image;
+    } else if (nextQty > 0) {
       this.cart.items.push({
         sku: product.sku,
         name: product.name,
         price: product.price,
-        qty: Math.min(CART_MAX_QTY, maxByStock, amount),
+        qty: nextQty,
+        maxStock,
         image: product.image,
       });
     }
+
     this.cart.items = this.cart.items.filter((item) => item.qty > 0);
     this.persist();
-    return this.getCart();
+    return { cart: this.getCart(), addedQty: Math.max(0, nextQty - before) };
   }
 
   setQty(sku: string, qty: number): Cart {
     const item = this.cart.items.find((entry) => entry.sku === sku);
     if (!item) return this.getCart();
-    const next = Math.max(0, Math.min(CART_MAX_QTY, Math.floor(qty)));
+    const next = Math.max(0, Math.min(CART_MAX_QTY, item.maxStock, Math.floor(qty)));
     if (next <= 0) {
       this.cart.items = this.cart.items.filter((entry) => entry.sku !== sku);
     } else {

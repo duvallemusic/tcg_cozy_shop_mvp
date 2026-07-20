@@ -5,6 +5,7 @@ import { analytics } from "../services/AnalyticsService";
 import type { Direction, InteractionTarget, ShopMapData } from "../types/map";
 import { parseShopMap } from "./mapLogic";
 import { setInteractPulse } from "../ui/InputController";
+import { handleSceneUiToGame } from "./handleUiToGame";
 
 const TILE_COLORS: Record<string, number> = {
   "#": 0x3d2c1e,
@@ -102,14 +103,17 @@ export class ShopScene extends Phaser.Scene {
 
     this.unsubscribers.push(
       appEvents.on("ui-to-game", (ev) => {
-        if (ev.type === "menu-opened") this.uiLocked = true;
-        if (ev.type === "menu-closed") {
-          this.uiLocked = false;
-          this.refreshInteraction();
-        }
-        if (ev.type === "move") this.requestMove(ev.direction);
-        if (ev.type === "interact") this.tryInteract();
-        if (ev.type === "cancel") this.requestCancel();
+        handleSceneUiToGame(ev, {
+          lock: () => {
+            this.uiLocked = true;
+          },
+          unlock: () => {
+            this.uiLocked = false;
+            this.refreshInteraction();
+          },
+          move: (direction) => this.requestMove(direction),
+          interact: () => this.tryInteract(),
+        });
       })
     );
 
