@@ -61,7 +61,7 @@
   async function ensureCatalog() {
     if (CATALOG) return CATALOG;
     try {
-      const res = await fetch("/catalog.json", { cache: "no-store" });
+      const res = await fetch("./catalog.json", { cache: "no-store" });
       CATALOG = await res.json();
       return CATALOG;
     } catch (e) {

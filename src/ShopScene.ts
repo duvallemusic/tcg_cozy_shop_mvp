@@ -4,10 +4,15 @@ import { parseAsciiMap } from "./parseAsciiMap";
 
 type Dir = "up" | "down" | "left" | "right";
 
-const TILESET_CHARS = ["#", ".", "D", "B", "T", "S", "A", "C", "N"] as const;
-const CHAR_TO_TILE_INDEX: Record<string, number> = Object.fromEntries(
-  TILESET_CHARS.map((ch, i) => [ch, i + 1])
-);
+const TILE_COLORS: Record<string, number> = {
+  "#": 0x3d2c1e,
+  B: 0x8b5a2b,
+  T: 0xc4a574,
+  S: 0x5c4033,
+  A: 0xc45c26,
+  D: 0x6b4423,
+  C: 0xe8c547,
+};
 
 export class ShopScene extends Phaser.Scene {
   private parsed = parseAsciiMap(mapData as any);
@@ -26,17 +31,45 @@ export class ShopScene extends Phaser.Scene {
 
   private uiLocked = false;
   private activeZoneId: string | null = null;
+  private npcSprites: Phaser.GameObjects.Sprite[] = [];
+  private interactHint!: Phaser.GameObjects.Text;
 
-  constructor() { super("ShopScene"); }
+  constructor() {
+    super("ShopScene");
+  }
+
+  preload() {
+    // Assets em public/imgs (servidos pelo Vite)
+    this.load.image("floor_frame_0", "imgs/frame_0.png");
+    this.load.image("floor_frame_1", "imgs/frame_1.png");
+    this.load.image("floor_frame_2", "imgs/frame_2.png");
+    this.load.image("floor_frame_3", "imgs/frame_3.png");
+    this.load.image("floor_tile", "imgs/floor2.png");
+  }
 
   create() {
-    this.createTilesetAndMap();
-    this.createPlayerSpriteAndAnimations();
+    this.cameras.main.setBackgroundColor("#1a1410");
+    this.drawMapTiles();
+    this.createNpcTextures();
+    this.spawnNPCs();
 
     const px = this.tx * this.tileSize + this.tileSize / 2;
     const py = this.ty * this.tileSize + this.tileSize / 2;
     this.player = this.add.sprite(px, py, "player", 0);
+    this.player.setDisplaySize(this.tileSize, this.tileSize);
     this.player.play("idle_down");
+
+    this.interactHint = this.add
+      .text(0, 0, "A", {
+        fontFamily: "monospace",
+        fontSize: "14px",
+        color: "#fff8e7",
+        backgroundColor: "#c45c26",
+        padding: { x: 6, y: 2 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(10000)
+      .setVisible(false);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.keys = this.input.keyboard!.addKeys("W,A,S,D,E,ENTER,ESC") as any;
@@ -52,6 +85,7 @@ export class ShopScene extends Phaser.Scene {
       if (d?.type === "B") this.onB();
     });
 
+    this.sortDepth();
     this.updateActiveZone();
   }
 
@@ -80,6 +114,9 @@ export class ShopScene extends Phaser.Scene {
 
   private requestMove(dir: Dir) {
     if (this.uiLocked || this.moving) return;
+
+    this.facing = dir;
+    this.player.play(`idle_${dir}`, true);
 
     const [dx, dy] =
       dir === "left" ? [-1, 0] :
@@ -115,20 +152,31 @@ export class ShopScene extends Phaser.Scene {
         this.ty = ny;
         this.moving = false;
         this.player.play(`idle_${this.facing}`, true);
+        this.sortDepth();
         this.updateActiveZone();
-      }
+      },
     });
   }
 
   private updateActiveZone() {
     const zones = (mapData as any).interactZones as Array<any>;
 
-    const hit = zones.find(z =>
-      this.tx >= z.x && this.tx < z.x + z.w &&
-      this.ty >= z.y && this.ty < z.y + z.h
+    const hit = zones.find(
+      (z) =>
+        this.tx >= z.x &&
+        this.tx < z.x + z.w &&
+        this.ty >= z.y &&
+        this.ty < z.y + z.h
     );
 
     this.activeZoneId = hit?.id ?? null;
+
+    if (this.activeZoneId && this.player) {
+      this.interactHint.setVisible(true);
+      this.interactHint.setPosition(this.player.x, this.player.y - this.tileSize * 0.6);
+    } else {
+      this.interactHint.setVisible(false);
+    }
   }
 
   private onA() {
@@ -153,154 +201,213 @@ export class ShopScene extends Phaser.Scene {
     window.dispatchEvent(new CustomEvent("ui", { detail: { type: "close" } }));
   }
 
+  private spawnNPCs() {
+    this.npcSprites = [];
+    const npcs = ((mapData as any).npcs || []) as Array<{
+      id: string;
+      label: string;
+      x: number;
+      y: number;
+    }>;
+
+    const palette = [0xe07a5f, 0x81b29a, 0xf2cc8f, 0x3d405b, 0xe9c46a, 0x264653, 0x2a9d8f, 0xe76f51];
+
+    npcs.forEach((npc, i) => {
+      const key = `npc_${i % 4}`;
+      const sprite = this.add.sprite(
+        npc.x * this.tileSize + this.tileSize / 2,
+        npc.y * this.tileSize + this.tileSize / 2,
+        key,
+        0
+      );
+      sprite.setDisplaySize(this.tileSize, this.tileSize);
+      sprite.setTint(palette[i % palette.length]);
+      sprite.setData("id", npc.id);
+      this.npcSprites.push(sprite);
+    });
+  }
+
+  private sortDepth() {
+    if (this.player) {
+      this.player.setDepth(this.player.y);
+    }
+
+    this.npcSprites.forEach((n) => {
+      n.setDepth(n.y);
+    });
+  }
+
   private openModal(title: string) {
     this.uiLocked = true;
+    this.interactHint.setVisible(false);
 
-    window.dispatchEvent(new CustomEvent("ui", {
-      detail: { type: "open", title, zoneId: this.activeZoneId }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("ui", {
+        detail: { type: "open", title, zoneId: this.activeZoneId },
+      })
+    );
 
     const handler = (ev: any) => {
       if (ev.detail?.type === "closed") {
         this.uiLocked = false;
+        this.updateActiveZone();
         window.removeEventListener("ui", handler as any);
       }
     };
     window.addEventListener("ui", handler as any);
   }
 
-  private createTilesetAndMap() {
-    const ts = this.tileSize;
-    const g = this.add.graphics();
-
-    // Desenha 9 tiles em grid 3×3 (wall, floor, door, counter, table, shelf, banner, checkout, npc)
-    const tiles: Array<{ fill: number; alpha?: number; line?: number; pattern?: "brick" | "grid" }> = [
-      { fill: 0x2d3748, line: 0x1a202c },           // # wall
-      { fill: 0xd4a574, line: 0xc4956a, alpha: 0.3 }, // . floor (madeira)
-      { fill: 0x4a5568, line: 0x2d3748 },           // D door
-      { fill: 0x744210, line: 0x5c3410 },           // B counter
-      { fill: 0x8b5a2b, line: 0x6b4423 },           // T table
-      { fill: 0x6b4423, line: 0x4a2c0f },           // S shelf
-      { fill: 0x9f7aea, line: 0x6b46c1, alpha: 0.8 }, // A banner
-      { fill: 0x48bb78, line: 0x2f855a },           // C checkout
-      { fill: 0xe2e8f0, line: 0xcbd5e0 },           // N npc marker
-    ];
-
-    for (let i = 0; i < 9; i++) {
-      const col = i % 3;
-      const row = Math.floor(i / 3);
-      const x = col * ts;
-      const y = row * ts;
-      const t = tiles[i];
-      g.fillStyle(t.fill, t.alpha ?? 1);
-      g.fillRect(x, y, ts, ts);
-      g.lineStyle(1, t.line ?? t.fill, 1);
-      g.strokeRect(x, y, ts, ts);
-    }
-
-    if (!this.textures.exists("tileset")) {
-      g.generateTexture("tileset", 3 * ts, 3 * ts);
-    }
-    g.destroy();
-
+  private drawMapTiles() {
+    const tileSize = this.tileSize;
     const width = (mapData as any).width as number;
     const height = (mapData as any).height as number;
-    const data: number[][] = [];
+    const floorKeys = ["floor_frame_0", "floor_frame_1", "floor_frame_2", "floor_frame_3"];
+
     for (let y = 0; y < height; y++) {
-      const row: number[] = [];
       for (let x = 0; x < width; x++) {
         const ch = this.parsed.getChar(x, y);
-        row.push(CHAR_TO_TILE_INDEX[ch] ?? 1);
-      }
-      data.push(row);
-    }
+        const cx = x * tileSize + tileSize / 2;
+        const cy = y * tileSize + tileSize / 2;
 
-    const map = this.make.tilemap({ data, tileWidth: ts, tileHeight: ts });
-    map.addTilesetImage("tileset", "tileset", ts, ts);
-    map.createLayer(0, "tileset", 0, 0);
+        // Chão em todos os tiles caminháveis / base
+        if (ch !== "#") {
+          const floorKey = floorKeys[(x + y) % floorKeys.length];
+          const key = this.textures.exists("floor_tile") ? "floor_tile" : floorKey;
+          this.add
+            .image(cx, cy, key)
+            .setDisplaySize(tileSize, tileSize)
+            .setDepth(0);
+        }
+
+        // Overlay para paredes e móveis
+        if (ch === "#" || ch === "B" || ch === "T" || ch === "S" || ch === "A" || ch === "D" || ch === "C") {
+          this.drawFeatureTile(ch, cx, cy, tileSize);
+        }
+      }
+    }
   }
 
-  private createPlayerSpriteAndAnimations() {
-    const ts = this.tileSize;
-    const g = this.add.graphics();
-    const w = 128;
-    const h = 64;
-    // 4 colunas × 2 linhas: down_idle, down_walk, up_idle, up_walk | left_idle, left_walk, right_idle, right_walk
+  private drawFeatureTile(ch: string, cx: number, cy: number, tileSize: number) {
+    const g = this.add.graphics().setDepth(ch === "#" ? 1 : 2);
+    const color = TILE_COLORS[ch] ?? 0x888888;
+    const pad = ch === "#" ? 0 : 3;
+    const size = tileSize - pad * 2;
+
+    g.fillStyle(color, ch === "#" ? 1 : 0.92);
+    g.fillRect(cx - size / 2, cy - size / 2, size, size);
+
+    if (ch === "B" || ch === "T" || ch === "S") {
+      g.lineStyle(1, 0x1a1410, 0.35);
+      g.strokeRect(cx - size / 2, cy - size / 2, size, size);
+    }
+
+    if (ch === "A") {
+      g.fillStyle(0xfff3c4, 0.9);
+      g.fillRect(cx - 4, cy - size / 2 + 4, 8, 6);
+    }
+
+    if (ch === "C") {
+      g.fillStyle(0xffffff, 0.85);
+      g.fillCircle(cx, cy, 4);
+    }
+
+    if (ch === "D") {
+      g.fillStyle(0x2a1f14, 0.55);
+      g.fillRect(cx - 4, cy - size / 2, 8, size);
+    }
+  }
+
+  private createNpcTextures() {
+    this.makeCharacterTexture("player", 0x63b3ed, 0xfbd38d);
+    this.makeCharacterTexture("npc_0", 0xe07a5f, 0xffe0bd);
+    this.makeCharacterTexture("npc_1", 0x81b29a, 0xffe0bd);
+    this.makeCharacterTexture("npc_2", 0x3d405b, 0xffe0bd);
+    this.makeCharacterTexture("npc_3", 0xf2cc8f, 0xffe0bd);
+    this.createCharacterAnimations("player");
+  }
+
+  /** Gera spritesheet 4×2: idle/walk por direção (down, up, left, right). */
+  private makeCharacterTexture(key: string, bodyColor: number, skinColor: number) {
+    if (this.textures.exists(key)) return;
+
+    const frame = 32;
+    const cols = 4;
+    const rows = 2;
+    const g = this.make.graphics({ x: 0, y: 0, add: false });
+
     const dirs: Dir[] = ["down", "up", "left", "right"];
-    for (let row = 0; row < 2; row++) {
-      for (let col = 0; col < 4; col++) {
-        const frame = row * 4 + col;
+
+    for (let col = 0; col < cols; col++) {
+      for (let row = 0; row < rows; row++) {
+        const ox = col * frame;
+        const oy = row * frame;
+        const walking = row === 1;
+        const legOffset = walking ? 2 : 0;
         const dir = dirs[col];
-        const ox = col * 32;
-        const oy = row * 32;
-        g.fillStyle(0x63b3ed, 1);
-        g.fillCircle(ox + 16, oy + 14, 6);
-        g.fillStyle(0xfbd38d, 1);
-        g.fillCircle(ox + 16, oy + 8, 5);
-        const legOffset = frame % 2 === 1 ? 2 : 0;
+
+        // sombra
+        g.fillStyle(0x000000, 0.2);
+        g.fillEllipse(ox + 16, oy + 28, 14, 6);
+
+        // corpo
+        g.fillStyle(bodyColor, 1);
+        g.fillRect(ox + 10, oy + 12, 12, 12);
+
+        // cabeça
+        g.fillStyle(skinColor, 1);
+        g.fillCircle(ox + 16, oy + 10, 5);
+
+        // olhos simples por direção
+        g.fillStyle(0x1a1410, 1);
+        if (dir === "down") {
+          g.fillCircle(ox + 14, oy + 10, 1.2);
+          g.fillCircle(ox + 18, oy + 10, 1.2);
+        } else if (dir === "left") {
+          g.fillCircle(ox + 13, oy + 10, 1.2);
+        } else if (dir === "right") {
+          g.fillCircle(ox + 19, oy + 10, 1.2);
+        }
+
+        // pernas
         g.fillStyle(0x2d3748, 1);
-        g.fillRect(ox + 12 - legOffset, oy + 20, 4, 8);
-        g.fillRect(ox + 16 + legOffset, oy + 20, 4, 8);
+        g.fillRect(ox + 12 - legOffset, oy + 22, 4, 7);
+        g.fillRect(ox + 16 + legOffset, oy + 22, 4, 7);
       }
     }
-    if (!this.textures.exists("player")) {
-      g.generateTexture("player", w, h);
-      const tex = this.textures.get("player");
-      for (let i = 0; i < 8; i++) {
-        const col = i % 4;
-        const row = Math.floor(i / 4);
-        tex.add(i, 0, col * 32, row * 32, 32, 32);
-      }
-    }
+
+    g.generateTexture(key, cols * frame, rows * frame);
     g.destroy();
 
-    this.anims.create({
-      key: "idle_down",
-      frames: this.anims.generateFrameNumbers("player", { start: 0, end: 0 }),
-      frameRate: 4,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "walk_down",
-      frames: this.anims.generateFrameNumbers("player", { start: 0, end: 1 }),
-      frameRate: 8,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "idle_up",
-      frames: this.anims.generateFrameNumbers("player", { start: 2, end: 2 }),
-      frameRate: 4,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "walk_up",
-      frames: this.anims.generateFrameNumbers("player", { start: 2, end: 3 }),
-      frameRate: 8,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "idle_left",
-      frames: this.anims.generateFrameNumbers("player", { start: 4, end: 4 }),
-      frameRate: 4,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "walk_left",
-      frames: this.anims.generateFrameNumbers("player", { start: 4, end: 5 }),
-      frameRate: 8,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "idle_right",
-      frames: this.anims.generateFrameNumbers("player", { start: 6, end: 6 }),
-      frameRate: 4,
-      repeat: -1
-    });
-    this.anims.create({
-      key: "walk_right",
-      frames: this.anims.generateFrameNumbers("player", { start: 6, end: 7 }),
-      frameRate: 8,
-      repeat: -1
-    });
+    const tex = this.textures.get(key);
+    for (let i = 0; i < cols * rows; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      // layout: col = direção, row = idle(0)/walk(1)
+      // frames: 0 down idle, 1 up idle, 2 left idle, 3 right idle,
+      //         4 down walk, 5 up walk, 6 left walk, 7 right walk
+      tex.add(i, 0, col * frame, row * frame, frame, frame);
+    }
+  }
+
+  private createCharacterAnimations(key: string) {
+    const mk = (animKey: string, frames: number[], rate: number) => {
+      if (this.anims.exists(animKey)) return;
+      this.anims.create({
+        key: animKey,
+        frames: frames.map((f) => ({ key, frame: f })),
+        frameRate: rate,
+        repeat: -1,
+      });
+    };
+
+    // idle = row0, walk = row0+row1 da mesma coluna
+    mk("idle_down", [0], 4);
+    mk("walk_down", [0, 4], 8);
+    mk("idle_up", [1], 4);
+    mk("walk_up", [1, 5], 8);
+    mk("idle_left", [2], 4);
+    mk("walk_left", [2, 6], 8);
+    mk("idle_right", [3], 4);
+    mk("walk_right", [3, 7], 8);
   }
 }
