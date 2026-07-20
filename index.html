@@ -3,38 +3,66 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>TCG Cozy Shop (MVP)</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <title>Cozy Spiral Shop — TCG Cozy MVP</title>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <main class="app">
-    <section class="device" aria-label="Console UI">
+    <section class="device" aria-label="Console da loja">
       <header class="device__top">
         <div class="brand">
-          <span class="brand__dot"></span>
+          <span class="brand__dot" aria-hidden="true"></span>
           <span class="brand__name">COZY</span>
-          <span class="brand__model">TCG</span>
+          <span class="brand__model">SPIRAL</span>
         </div>
-        <div class="status" aria-hidden="true">
-          <span class="status__pill"></span>
-          <span class="status__pill"></span>
+        <div class="status">
+          <button type="button" class="cart-badge" id="cartBadge" hidden aria-label="Carrinho vazio">0</button>
+          <span class="status__pill" aria-hidden="true"></span>
+          <span class="status__pill" aria-hidden="true"></span>
         </div>
       </header>
 
       <div class="screen">
         <div class="screen__bezel" aria-hidden="true"></div>
 
-        <div id="game" class="screen__content" role="application" aria-label="Jogo"></div>
+        <div id="game" class="screen__content" role="application" aria-label="Loja em modo jogo"></div>
+
+        <div
+          class="mode-select"
+          id="modeSelect"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modeTitle"
+          aria-describedby="modeDesc"
+        >
+          <div class="mode-select__card">
+            <p class="mode-select__eyebrow">Cozy Spiral TCG</p>
+            <h1 class="mode-select__title" id="modeTitle">Como quer visitar a loja?</h1>
+            <p class="mode-select__desc" id="modeDesc">
+              Mesmo catálogo e mesmo carrinho — escolha explorar o mapa ou ir direto às prateleiras.
+            </p>
+            <div class="mode-select__actions">
+              <button type="button" class="btn btn--primary" data-mode="game">Explorar a loja</button>
+              <button type="button" class="btn" data-mode="catalog">Comprar sem jogar</button>
+            </div>
+          </div>
+        </div>
 
         <div class="hint" id="hint">A: Interagir • B: Voltar</div>
 
         <div class="ui" id="uiRoot" aria-hidden="true">
           <div class="ui__backdrop" id="uiBackdrop"></div>
 
-          <section class="modal" id="uiModal" role="dialog" aria-modal="true" aria-label="Menu">
+          <section
+            class="modal"
+            id="uiModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="uiTitle"
+            tabindex="-1"
+          >
             <header class="modal__header">
               <div class="modal__title" id="uiTitle">Menu</div>
-
               <div class="modal__actions">
                 <button class="chip" id="uiBtnB" type="button" aria-label="Voltar (B)">B</button>
                 <button class="chip chip--primary" id="uiBtnA" type="button" aria-label="Confirmar (A)">A</button>
@@ -52,18 +80,20 @@
         </div>
       </div>
 
+      <div class="sr-only" id="cartLive" aria-live="polite" aria-atomic="true"></div>
+
       <footer class="controls" aria-label="Controles">
         <div class="dpad" role="group" aria-label="Direcional">
-          <button class="dpad__btn dpad__btn--up" data-dir="up" aria-label="Cima">▲</button>
-          <button class="dpad__btn dpad__btn--left" data-dir="left" aria-label="Esquerda">◀</button>
-          <button class="dpad__btn dpad__btn--right" data-dir="right" aria-label="Direita">▶</button>
-          <button class="dpad__btn dpad__btn--down" data-dir="down" aria-label="Baixo">▼</button>
+          <button class="dpad__btn dpad__btn--up" data-dir="up" type="button" aria-label="Cima">▲</button>
+          <button class="dpad__btn dpad__btn--left" data-dir="left" type="button" aria-label="Esquerda">◀</button>
+          <button class="dpad__btn dpad__btn--right" data-dir="right" type="button" aria-label="Direita">▶</button>
+          <button class="dpad__btn dpad__btn--down" data-dir="down" type="button" aria-label="Baixo">▼</button>
           <div class="dpad__center" aria-hidden="true"></div>
         </div>
 
         <div class="ab" role="group" aria-label="Botões A e B">
-          <button class="ab__btn ab__btn--b" id="btnB" aria-label="Botão B">B</button>
-          <button class="ab__btn ab__btn--a" id="btnA" aria-label="Botão A">A</button>
+          <button class="ab__btn ab__btn--b" id="btnB" type="button" aria-label="Botão B">B</button>
+          <button class="ab__btn ab__btn--a" id="btnA" type="button" aria-label="Botão A">A</button>
           <div class="ab__labels" aria-hidden="true">
             <span>B</span><span>A</span>
           </div>
@@ -72,8 +102,6 @@
     </section>
   </main>
 
-  <script src="/ui.js"></script>
-  <script src="/menu.js"></script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

@@ -1,86 +1,145 @@
 {
-  "version": 1,
+  "version": 2,
   "currency": "BRL",
-  "categories": {
-    "sealed": [
-      {
-        "sku": "booster-sv1",
-        "name": "Booster (Coleção Atual)",
-        "price": 19.9,
-        "desc": "Pack avulso da coleção atual."
-      },
-      {
-        "sku": "boosterbox-sv1",
-        "name": "Booster Box (36 packs)",
-        "price": 699.9,
-        "desc": "Caixa lacrada (36 packs)."
-      },
-      {
-        "sku": "deck-starter",
-        "name": "Deck Starter",
-        "price": 89.9,
-        "desc": "Deck pronto para jogar."
-      },
-      {
-        "sku": "blister-1",
-        "name": "Blister",
-        "price": 24.9,
-        "desc": "Pack + extra (varia por coleção)."
-      },
-      {
-        "sku": "tin-special",
-        "name": "Lata / Caixa Especial",
-        "price": 149.9,
-        "desc": "Produto premium e colecionável."
-      }
-    ],
-    "singles": [
-      {
-        "sku": "single-vintage-001",
-        "name": "Vintage (exemplo)",
-        "price": 129.9,
-        "desc": "Carta antiga e clássica (mock)."
-      },
-      {
-        "sku": "single-fullart-001",
-        "name": "Full Art (exemplo)",
-        "price": 79.9,
-        "desc": "Carta Full Art (mock)."
-      }
-    ],
-    "accessories": [
-      {
-        "sku": "sleeves-100",
-        "name": "Sleeves (100u)",
-        "price": 29.9,
-        "desc": "Proteção básica para cartas."
-      },
-      {
-        "sku": "toploader-25",
-        "name": "Shield/Toploader (25u)",
-        "price": 39.9,
-        "desc": "Proteção rígida."
-      },
-      {
-        "sku": "binder-9p",
-        "name": "Fichário 9-Pocket",
-        "price": 89.9,
-        "desc": "Organize sua coleção."
-      }
-    ],
-    "toys": [
-      {
-        "sku": "plush-pika",
-        "name": "Pelúcia (exemplo)",
-        "price": 119.9,
-        "desc": "Presente perfeito (mock)."
-      },
-      {
-        "sku": "figure-1",
-        "name": "Action Figure (exemplo)",
-        "price": 159.9,
-        "desc": "Decoração colecionável (mock)."
-      }
-    ]
-  }
+  "brand": "Cozy Spiral TCG",
+  "products": [
+    {
+      "sku": "cs-booster-dawn",
+      "name": "Booster Dawn Spiral",
+      "category": "sealed",
+      "price": 22.9,
+      "description": "Pacote avulso da coleção Dawn Spiral. 10 cartas + 1 holo chance.",
+      "image": "imgs/products/booster.svg",
+      "stock": 48,
+      "collection": "Dawn Spiral",
+      "tags": ["booster", "new"]
+    },
+    {
+      "sku": "cs-box-dawn",
+      "name": "Booster Box Dawn Spiral",
+      "category": "sealed",
+      "price": 749.9,
+      "description": "Caixa lacrada com 36 boosters Dawn Spiral.",
+      "image": "imgs/products/box.svg",
+      "stock": 6,
+      "collection": "Dawn Spiral",
+      "tags": ["box"]
+    },
+    {
+      "sku": "cs-deck-starter",
+      "name": "Deck Inicial Parcel Path",
+      "category": "sealed",
+      "price": 99.9,
+      "description": "Deck pronto para jogar, ideal para primeira visita à loja.",
+      "image": "imgs/products/deck.svg",
+      "stock": 12,
+      "collection": "Harbor Lights",
+      "tags": ["deck"]
+    },
+    {
+      "sku": "cs-blister-harbor",
+      "name": "Blister Harbor Lights",
+      "category": "sealed",
+      "price": 34.9,
+      "description": "Booster + carta promo Parcel Owl.",
+      "image": "imgs/products/blister.svg",
+      "stock": 20,
+      "collection": "Harbor Lights"
+    },
+    {
+      "sku": "cs-tin-velvet",
+      "name": "Lata Velvet Drake",
+      "category": "sealed",
+      "price": 159.9,
+      "description": "Lata colecionável com 5 boosters e um pin esmaltado.",
+      "image": "imgs/products/tin.svg",
+      "stock": 8,
+      "collection": "Night Bazaar",
+      "rarity": "Premium"
+    },
+    {
+      "sku": "cs-single-lumina",
+      "name": "Lumina Fox (Full Art)",
+      "category": "singles",
+      "price": 89.9,
+      "description": "Carta full art da mascote da loja. Brilho suave.",
+      "image": "imgs/products/single-gold.svg",
+      "stock": 3,
+      "collection": "Dawn Spiral",
+      "rarity": "Secret",
+      "condition": "NM"
+    },
+    {
+      "sku": "cs-single-moss",
+      "name": "Moss Guardian",
+      "category": "singles",
+      "price": 24.5,
+      "description": "Defensor de mesa de draft. Arte em tons de musgo.",
+      "image": "imgs/products/single-green.svg",
+      "stock": 11,
+      "collection": "Dawn Spiral",
+      "rarity": "Rare",
+      "condition": "NM"
+    },
+    {
+      "sku": "cs-single-tide",
+      "name": "Tide Courier",
+      "category": "singles",
+      "price": 54.0,
+      "description": "Entrega cartas e caos controlado. Favorito dos rivais.",
+      "image": "imgs/products/single-blue.svg",
+      "stock": 5,
+      "collection": "Harbor Lights",
+      "rarity": "Ultra",
+      "condition": "LP"
+    },
+    {
+      "sku": "cs-sleeves-100",
+      "name": "Sleeves Cozy Guard (100u)",
+      "category": "accessories",
+      "price": 32.9,
+      "description": "Proteção mate, textura suave, não risca holofoil.",
+      "image": "imgs/products/sleeves.svg",
+      "stock": 40,
+      "tags": ["sleeves"]
+    },
+    {
+      "sku": "cs-toploader-25",
+      "name": "Shield Rígido (25u)",
+      "category": "accessories",
+      "price": 39.9,
+      "description": "Toploader transparente para singles de vitrine.",
+      "image": "imgs/products/toploader.svg",
+      "stock": 25
+    },
+    {
+      "sku": "cs-binder-9p",
+      "name": "Fichário Spiral 9-Pocket",
+      "category": "accessories",
+      "price": 94.9,
+      "description": "Anéis reforçados e páginas anti-reflexo.",
+      "image": "imgs/products/binder.svg",
+      "stock": 15
+    },
+    {
+      "sku": "cs-plush-fox",
+      "name": "Pelúcia Lumina Fox",
+      "category": "toys",
+      "price": 119.9,
+      "description": "Pelúcia macia da mascote. Ideal para presentear.",
+      "image": "imgs/products/plush.svg",
+      "stock": 9,
+      "tags": ["gift"]
+    },
+    {
+      "sku": "cs-figure-owl",
+      "name": "Figure Parcel Owl",
+      "category": "toys",
+      "price": 149.9,
+      "description": "Figure articulada do corujinha carteiro.",
+      "image": "imgs/products/figure.svg",
+      "stock": 7,
+      "tags": ["display"]
+    }
+  ]
 }
